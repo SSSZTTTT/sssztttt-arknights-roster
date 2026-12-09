@@ -88,10 +88,12 @@ test('missing advanced service uses legacy; strict batch and explicit legacy are
 
 test('batch GET remains fresh and never includes private fields or timing diagnostics',()=>{
   const f=fixture();let calls=0;batchService(f,()=>{calls++;return {valueRanges:[{values:[headers.slice(),f.row.slice()]}]};});
+  f.ss.getSheetByName=()=>{throw Error('public roster must skip history');};
   const get=()=>JSON.parse(f.ctx.doGet({parameter:{action:'roster',format:'compact'}}).text);
   const first=get();assert.equal(first.ok,true);assert.equal(first.data.operators[0][6],18);
   f.row[6]=19;const second=get();assert.equal(second.data.operators[0][6],19);assert.equal(calls,2);
   assert.deepEqual(Object.keys(second.data).sort(),['format','history','operators','updatedAt','version']);
+  assert.deepEqual(second.data.history,[]);
   assert.equal(second.data.operators[0].length,10);
 });
 

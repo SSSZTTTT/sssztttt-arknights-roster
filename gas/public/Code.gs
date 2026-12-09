@@ -83,8 +83,8 @@ function receiveSupport_(input) {
     if(code>=200&&code<300){
       receipt.status='sent';receipt.message='Discordに送信しました。';
       try{var history=ss.getSheetByName('履歴')||ss.insertSheet('履歴');if(!history.getLastRow())history.appendRow(['日時','オペレーター名']);history.appendRow([new Date(),input.name]);}catch(_){console.error('Discord送信済みですが履歴を書き込めませんでした。');}
-    }else if(code>=500){receipt.status='uncertain';receipt.message='通知の結果を確認できません。Discordと履歴を確認してから、時間をおいてお試しください。';}
+    }else if(code>=500){receipt.status='uncertain';receipt.message='通知の結果を確認できません。重複を避けるため、再送はお控えください。';}
     else{receipt.status='failed';receipt.message='Discordへの送信に失敗しました。時間をおいてお試しください。';}
-  }catch(_){receipt.status='uncertain';receipt.message='通知の結果を確認できません。重複を避けるため、時間をおいて履歴をご確認ください。';}
+  }catch(_){receipt.status='uncertain';receipt.message='通知の結果を確認できません。重複を避けるため、再送はお控えください。';}
   props.setProperty(key,JSON.stringify(receipt));return receipt;
 }

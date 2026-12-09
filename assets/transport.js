@@ -20,14 +20,16 @@
     if(demo){if(!snapshot){var r=await fetch('preview-data/roster.json');if(!r.ok)throw Error('プレビューデータがありません。');snapshot=await r.json();}return structuredClone(snapshot);}
     var data=await jsonp('roster',{format:'compact'});
     // 旧デプロイの通常形式も、この応答をそのまま使う。
-    if(!data||data.format!=='compact')return data;
+    if(!data)return data;
+    delete data.history;
+    if(data.format!=='compact')return data;
     if(!Array.isArray(data.operators))throw Error('取得データの形式が一致しません。');
     var operators=data.operators.map(row=>{
       if(!Array.isArray(row)||row.length!==10)throw Error('取得データの形式が一致しません。');
       var [name,rarity,job,owned,elite,level,potential,skills,modules,date]=row;
       return {name,rarity,job,owned,elite,level,potential,skills,modules,date};
     });
-    return {version:data.version,updatedAt:data.updatedAt,operators,history:data.history};
+    return {version:data.version,updatedAt:data.updatedAt,operators};
   }
   async function save(op,values){
     if(!demo)throw Error('育成入力は入力画面から開いてください。');
@@ -42,7 +44,7 @@
       await new Promise(resolve=>setTimeout(resolve,i<2?1200:2500));
       try{var r=await receipt(requestId);if(r.status!=='pending'&&r.status!=='not_found')return r;}catch(e){if(i===11)throw e;}
     }
-    return {status:'uncertain',message:'送信結果を確認できませんでした。重複を避けるため、少し待って履歴をご確認ください。'};
+    return {status:'uncertain',message:'送信結果を確認できませんでした。重複を避けるため、再送はお控えください。'};
   }
   async function request(name){
     if(demo){storage.set('ark_demo_ct',Date.now()+180000);return {status:'sent',retryAt:Date.now()+180000};}
@@ -54,6 +56,6 @@
     if(result.status!=='uncertain'&&result.status!=='pending')storage.set('ark_pending','');
     return result;
   }
-  async function recover(){var raw=storage.get('ark_pending');if(!raw||demo)return null;try{var p=JSON.parse(raw),r=await receipt(p.requestId);if(r.status==='not_found')return {status:'uncertain',message:'前回の送信結果を確認できません。履歴をご確認ください。'};if(r.status==='pending')return poll(p.requestId);if(r.status!=='uncertain')storage.set('ark_pending','');return r;}catch(_){return {status:'uncertain',message:'前回の送信結果を確認できません。時間をおいて再読み込みしてください。'};}}
+  async function recover(){var raw=storage.get('ark_pending');if(!raw||demo)return null;try{var p=JSON.parse(raw),r=await receipt(p.requestId);if(r.status==='not_found')return {status:'uncertain',message:'前回の送信結果を確認できません。重複を避けるため、再送はお控えください。'};if(r.status==='pending')return poll(p.requestId);if(r.status!=='uncertain')storage.set('ark_pending','');return r;}catch(_){return {status:'uncertain',message:'前回の送信結果を確認できません。時間をおいて再読み込みしてください。'};}}
   window.ArkTransport={admin:admin,demo:demo,get:get,save:save,request:request,recover:recover,storage:storage};
 })();

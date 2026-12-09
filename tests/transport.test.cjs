@@ -8,10 +8,10 @@ function setup(statuses){
   vm.runInContext(fs.readFileSync('src/transport.js','utf8'),ctx);return {t:window.ArkTransport,sent,requests,store};
 }
 test('public roster uses compact JSONP and accepts the old format in a single request',async()=>{
-  const roster={version:2,updatedAt:'2026-11-04T00:00:00.000Z',operators:[{name:'ア',rarity:6,job:'特殊',owned:false,elite:null,level:null,potential:'-',skills:['','','-'],modules:['','','',''],date:'2020-01-16'}],history:[{time:'2026-11-04T00:00:00.000Z',name:'ア'}]};
+  const roster={version:2,updatedAt:'2026-11-04T00:00:00.000Z',operators:[{name:'ア',rarity:6,job:'特殊',owned:false,elite:null,level:null,potential:'-',skills:['','','-'],modules:['','','',''],date:'2020-01-16'}]};
   const compact={...roster,format:'compact',operators:[['ア',6,'特殊',false,null,null,'-',['','','-'],['','','',''],'2020-01-16']]};
   for(const payload of [roster,compact]){
-    const f=setup([payload]);
+    const f=setup([{...payload,history:[{time:roster.updatedAt,name:'ア'}]}]);
     assert.deepEqual(JSON.parse(JSON.stringify(await f.t.get())),roster);
     assert.equal(f.requests.length,1);
     assert.equal(f.requests[0].searchParams.get('action'),'roster');
@@ -104,6 +104,16 @@ function appFixture({admin=false,reduced=false,hidden=false,failShell=false,tran
   return {get,root,loader,lines,document,elements,timers,frames,events,animations,pendingAnimations,styleReads,moveSnapshots,completionSnapshots,layoutSnapshots,finished,resolve,settle,advance,activeTimers,paintFrame,paint,setReducedMotion:value=>{reduced=value;}};
 }
 const displayRoster={updatedAt:'2026-11-06T00:00:00.000Z',operators:[{name:'テスト',rarity:6,job:'先鋒',owned:true,elite:2,level:90,potential:1,skills:['M3','M3','M3'],modules:['','','','']}],history:[]};
+test('only the editor menu offers the request history',async()=>{
+  for(const admin of [false,true]){
+    const f=appFixture({admin,reduced:true});
+    const data={...displayRoster};
+    if(!admin)delete data.history;
+    f.resolve(data);await f.finished;
+    assert.match(f.root.innerHTML,/data-view="summary"/);
+    assert.equal(f.root.innerHTML.includes('data-view="history"'),admin);
+  }
+});
 const scaleProgress=transform=>Number(/^(?:matrix(?:3d)?|scaleX)\(([^,)]+)/.exec(transform)[1]);
 async function finishVisibleLoad(f){
   for(let i=0;!f.animations.length&&!f.loader.removed&&i<4;i++)await f.paintFrame();
@@ -350,7 +360,7 @@ test('a rejected animation cannot strand the loader or leave the other animation
   assert.equal(f.loader.removed,true);assert.equal(f.events.size,0);assert.deepEqual(f.activeTimers(),[]);
 });
 test('invalid initial data displays an error without showing a completed line',async()=>{
-  const f=appFixture();f.resolve({operators:[]});await f.finished;
+  const f=appFixture();f.resolve({operators:null});await f.finished;
   assert.match(f.root.innerHTML,/記録を読み込めませんでした/);assert.equal(f.loader.classList.contains('is-complete'),false);assert.deepEqual(f.animations,[]);assert.deepEqual(f.timers,[]);
 });
 test('initial list construction failure removes the black cover and shows a retryable error',async()=>{

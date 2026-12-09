@@ -69,7 +69,7 @@ function webRoster_(privateData,options) {
   });
   metrics.parseMs=Date.now()-step;step=Date.now();
   // 履歴全体をbatchGetに含めると増え続けるため、従来どおり末尾200行だけ読む。
-  var history=webHistory_(ss);
+  var history=privateData?webHistory_(ss):[];
   metrics.historyMs=Date.now()-step;metrics.totalMs=Date.now()-started;
   metrics.years=years.length;metrics.operators=operators.length;metrics.privateData=!!privateData;
   // 個人情報・シートID・育成値・認証情報はログや公開レスポンスへ追加しない。
