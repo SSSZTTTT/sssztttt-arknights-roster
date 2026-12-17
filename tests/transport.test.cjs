@@ -101,9 +101,36 @@ function appFixture({admin=false,reduced=false,hidden=false,failShell=false,tran
     assert.ok(frame,'a frame is scheduled');frame.fired=true;frame.callback(now);await settle();
   }
   const paint=async()=>{await paintFrame();await paintFrame();};
-  return {get,root,loader,lines,document,elements,timers,frames,events,animations,pendingAnimations,styleReads,moveSnapshots,completionSnapshots,layoutSnapshots,finished,resolve,settle,advance,activeTimers,paintFrame,paint,setReducedMotion:value=>{reduced=value;}};
+  return {get,root,loader,lines,document,window:ctx,elements,timers,frames,events,animations,pendingAnimations,styleReads,moveSnapshots,completionSnapshots,layoutSnapshots,finished,resolve,settle,advance,activeTimers,paintFrame,paint,setReducedMotion:value=>{reduced=value;}};
 }
 const displayRoster={updatedAt:'2026-11-06T00:00:00.000Z',operators:[{name:'テスト',rarity:6,job:'先鋒',owned:true,elite:2,level:90,potential:1,skills:['M3','M3','M3'],modules:['','','','']}],history:[]};
+test('potential buttons respect rarity limits and require confirmation before decrementing',async()=>{
+  for(const rarity of [5,6]){
+    const f=appFixture({admin:true,reduced:true});
+    const operator={...displayRoster.operators[0],rarity,training:{potential:6}};
+    f.resolve({...displayRoster,operators:[operator]});
+    await f.finished;
+    const input=f.get('edit-potential'),minus=f.get('potential-minus'),plus=f.get('potential-plus');
+    input.value='6';
+    f.get('detail-dialog').showModal=()=>{};
+    f.get('roster').onclick({target:{closest:()=>({dataset:{editName:operator.name}})}});
+    assert.equal(plus.disabled,rarity===5);
+    const prompts=[];
+    f.window.confirm=message=>{prompts.push(message);return prompts.length===2;};
+    if(rarity===6)plus.onclick();
+    assert.equal(prompts.length,0);
+    const before=rarity===6?'7':'6';
+    minus.onclick();
+    assert.equal(input.value,before);
+    minus.onclick();
+    assert.equal(input.value,String(Number(before)-1));
+    assert.ok(prompts.every(message=>message.includes(operator.name)&&message.includes(before+' → '+input.value)));
+    input.value='';input.oninput();plus.onclick();
+    assert.equal(input.value,'1');assert.equal(minus.disabled,true);
+    input.value='-';input.oninput();
+    assert.equal(plus.disabled,true);assert.equal(minus.disabled,true);
+  }
+});
 test('only the editor menu offers the request history',async()=>{
   for(const admin of [false,true]){
     const f=appFixture({admin,reduced:true});
