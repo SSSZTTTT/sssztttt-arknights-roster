@@ -15,13 +15,47 @@ function webSaveTraining_(payload) {
     if(!changes.length)return currentOperator;
     var formulas=record.sheet.getRange(record.row,1,1,record.headers.length).getFormulas()[0];
     if(changes.some(c=>formulas[c.col]))throw Error('編集対象に数式があります。シートを確認してください。');
-    // 他の列の数式や入力を上書きしない。連続した変更列ごとに保存する。
-    changes.sort((a,b)=>a.col-b.col);var groups=[];
-    changes.forEach(c=>{var last=groups[groups.length-1];if(last&&last.start+last.values.length===c.col)last.values.push(c.value);else groups.push({start:c.col,values:[c.value]});});
-    groups.forEach(g=>record.sheet.getRange(record.row,g.start+1,1,g.values.length).setValues([g.values]));
-    SpreadsheetApp.flush();
-    var saved=record.sheet.getRange(record.row,1,1,record.headers.length).getValues()[0];
-    if(Ark.name(saved[record.headers.indexOf('オペレーター名')])!==op.name)throw Error('保存中に行の位置が変更されました。シートを確認してください。');
+    const saved=webWriteChanges_(record,changes,settings);
+    if(Ark.name(saved[record.headers.indexOf('オペレーター名')])!==op.name)
+      throw Error('保存中に行の位置が変更されました。シートを確認してください。');
+    if(changes.some(change=>(saved[change.col]??'')!==change.value))
+      throw Error('保存結果を確認できませんでした。一覧を更新してください。');
     return webOperator_(saved,record.headers,true);
   }finally{lock.releaseLock();}
+}
+
+// 変更セルだけをRAWでまとめて更新する。通信エラー時に再送せず、再読込で結果を確認する。
+function webWriteChanges_(record,changes,settings){
+  const {sheet,row,headers}=record;
+  const api=typeof Sheets!=='undefined'&&Sheets.Spreadsheets&&Sheets.Spreadsheets.Values;
+  const batch=String(settings.ROSTER_READ_MODE||'auto').trim().toLowerCase()!=='legacy'
+    &&api&&typeof api.batchUpdate==='function'&&typeof api.get==='function';
+  changes.sort((a,b)=>a.col-b.col);
+  const groups=[];
+  for(const change of changes){
+    const last=groups[groups.length-1];
+    if(last&&last.start+last.values.length===change.col)last.values.push(change.value);
+    else groups.push({start:change.col,values:[change.value]});
+  }
+  try{
+    if(batch){
+      const id=settings.SPREADSHEET_ID.trim();
+      const prefix="'"+sheet.getName()+"'!";
+      const data=groups.map(group=>({
+        range:prefix+sheet.getRange(row,group.start+1,1,group.values.length).getA1Notation(),
+        values:[group.values]
+      }));
+      api.batchUpdate({valueInputOption:'RAW',data},id);
+      const result=api.get(id,prefix+row+':'+row,{
+        valueRenderOption:'UNFORMATTED_VALUE',dateTimeRenderOption:'SERIAL_NUMBER'
+      });
+      if(!result.values||!result.values[0])throw Error('Missing row');
+      return headers.map((_,index)=>result.values[0][index]??'');
+    }
+    for(const group of groups)sheet.getRange(row,group.start+1,1,group.values.length).setValues([group.values]);
+    SpreadsheetApp.flush();
+    return sheet.getRange(row,1,1,headers.length).getValues()[0];
+  }catch(error){
+    throw Error('保存結果を確認できませんでした。一覧を更新してから記録を確認してください。');
+  }
 }

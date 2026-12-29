@@ -1,0 +1,529 @@
+.history-list {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 19px 21px;
+  border-bottom: 1px solid var(--line);
+}
+.history-row:last-child {
+  border-bottom: 0;
+}
+.history-symbol {
+  background: var(--blue-deep);
+  color: var(--blue);
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+}
+.history-row strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.history-row p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+.history-row time {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+@media (min-width: 761px) {
+  .editor-dialog {
+    max-width: 570px;
+  }
+}
+.editor-grid {
+  display: grid;
+}
+.field label {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin: 0 0 8px;
+}
+.field input {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #404040;
+  background: #101010;
+  border-radius: 8px;
+  padding: 11px 12px;
+  font-size: 16px;
+}
+.field select {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #404040;
+  background: #101010;
+  border-radius: 8px;
+  padding: 11px 12px;
+  font-size: 13px;
+}
+.owned-switch {
+  display: inline-flex;
+}
+.owned-switch input {
+  accent-color: var(--blue);
+}
+.edit-section {
+  padding-top: 20px;
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.edit-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.edit-section-heading h3 {
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0;
+}
+.edit-section .fields {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 13px;
+}
+.edit-section .fields.modules {
+  grid-template-columns: repeat(4, 1fr);
+}
+.editor-save {
+  position: sticky;
+  bottom: 0;
+  padding: 15px 26px;
+  background: #171717f5;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 10px;
+}
+@media (max-width: 760px) {
+  .history-row {
+    gap: 12px;
+    padding: 16px 13px;
+  }
+  .history-row time {
+    font-size: 9px;
+  }
+  .history-row strong {
+    font-size: 12px;
+  }
+  .history-symbol {
+    width: 31px;
+    height: 31px;
+  }
+  .editor-save {
+    padding: 13px 22px;
+  }
+  .field input {
+    font-size: 16px;
+  }
+  .edit-section .fields.modules {
+    gap: 7px;
+  }
+  .edit-section .fields.modules select {
+    padding: 10px 5px;
+    font-size: 12px;
+  }
+  .editor-save button {
+    padding-left: 10px;
+    padding-right: 10px;
+    white-space: nowrap;
+  }
+}
+.editor-dialog .dialog-top {
+  align-items: flex-start;
+}
+.editor-dialog .dialog-top h2 {
+  font-size: 20px;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.editor-dialog .dialog-top .icon-button {
+  flex-shrink: 0;
+}
+.editor-dialog .dialog-sub {
+  margin-top: 3px;
+}
+.editor-dialog .owned-switch {
+  display: inline-flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin: 8px 0 10px;
+  padding: 0 4px;
+  background: none;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.editor-dialog .owned-switch input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.editor-dialog .editor-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.83fr) minmax(120px, 1.5fr);
+  gap: 10px;
+  max-width: 400px;
+  margin-top: 8px;
+  align-items: end;
+}
+.potential-stepper {
+  display: grid;
+  grid-template-columns: clamp(34px, 10vw, 44px) minmax(0, 1fr) clamp(34px, 10vw, 44px);
+  height: 40px;
+}
+.potential-stepper button {
+  padding: 0;
+  background: var(--panel2);
+  color: var(--blue);
+  border: 1px solid #404040;
+  font-size: 20px;
+  line-height: 1;
+  touch-action: manipulation;
+}
+.potential-stepper button:first-child {
+  border-radius: 8px 0 0 8px;
+}
+.potential-stepper button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+.potential-stepper button:enabled:active {
+  background: var(--blue);
+  color: var(--bg);
+}
+.editor-dialog .editor-grid .potential-stepper input {
+  border-inline: 0;
+  border-radius: 0;
+  padding: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.potential-stepper input::placeholder {
+  font-size: 12px;
+}
+.potential-stepper :focus-visible {
+  outline-offset: -2px;
+}
+.editor-dialog .editor-grid .field {
+  min-width: 0;
+}
+.editor-dialog .editor-grid label {
+  margin-bottom: 5px;
+  white-space: nowrap;
+}
+.editor-dialog .editor-grid input {
+  min-width: 0;
+  min-height: 40px;
+  height: 40px;
+  padding: 6px 8px;
+  font-size: 16px;
+}
+.editor-dialog .editor-grid select {
+  min-width: 0;
+  min-height: 40px;
+  height: 40px;
+  padding: 6px 8px;
+  font-size: 16px;
+}
+@media (min-width: 761px) {
+  .history-row strong {
+    font-size: 16px;
+  }
+  .history-row p {
+    font-size: 14px;
+  }
+  .history-row time {
+    font-size: 14px;
+  }
+  .field label {
+    font-size: 14px;
+  }
+  .edit-section-heading h3 {
+    font-size: 16px;
+  }
+  .editor-dialog .owned-switch {
+    font-size: 14px;
+  }
+  .field select {
+    font-size: 14px;
+  }
+}
+.owned-confirm {
+  max-width: 430px;
+  width: calc(100% - 28px);
+  height: fit-content;
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.owned-confirm h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+.owned-confirm .owned-name {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+.owned-confirm #owned-description {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+.owned-confirm .dialog-actions {
+  grid-template-columns: 1fr 1fr;
+}
+.owned-confirm .dialog-actions button {
+  font-size: 13px;
+  padding: 10px;
+  min-height: 44px;
+}
+
+.editor-auth {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+  background: var(--bg);
+}
+.auth-card {
+  width: 100%;
+  max-width: 410px;
+  padding: 38px 30px 28px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 12px 45px #00000030;
+}
+.auth-brand {
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  font-size: 11px;
+  margin: 0 0 12px;
+}
+.auth-card h1 {
+  font-size: 26px;
+  margin: 0 0 14px;
+  letter-spacing: 0.03em;
+}
+.auth-description {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.9;
+  margin: 0 0 26px;
+}
+.auth-login {
+  width: 100%;
+  font-size: 15px;
+}
+.auth-message {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  margin: 16px 0;
+  min-height: 24px;
+}
+.auth-message.error {
+  color: var(--danger);
+}
+.auth-public {
+  display: block;
+  width: max-content;
+  margin: 22px auto 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+.auth-public:hover {
+  color: var(--blue);
+}
+@media (max-width: 360px) {
+  .auth-card {
+    padding: 30px 22px;
+  }
+}
+.wiki-import-button {
+  white-space: nowrap;
+  flex: none;
+  min-height: 32px;
+  padding: 4px 8px;
+  color: var(--blue);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12px;
+}
+.import-dialog {
+  max-width: 560px;
+}
+.import-dialog h3 {
+  font-size: 15px;
+  margin: 24px 0 10px;
+}
+.import-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+.import-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.import-list strong {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.import-list span,
+.import-list small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.import-list small {
+  grid-column: 1/-1;
+}
+.import-dialog .dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.import-dialog .dialog-actions button {
+  flex: 1;
+  white-space: nowrap;
+}
+.import-dialog .dialog-top h2 {
+  font-size: 22px;
+}
+.import-dialog .dialog-notice {
+  line-height: 1.8;
+}
+@media (max-width: 760px) {
+  .wiki-import-button {
+    height: 33px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .import-dialog {
+    max-width: none;
+  }
+  .import-list li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .import-list small {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 360px) {
+  .admin-shell .top-actions {
+    gap: 4px;
+    right: 14px;
+  }
+  .admin-shell .top-actions .icon-button {
+    width: 30px;
+  }
+  .wiki-import-button {
+    padding: 4px 6px;
+  }
+}
+
+/* スマホの編集は余白を圧縮し、入力文字と保存操作の大きさを確保する。 */
+@media (max-width: 760px) {
+  .editor-dialog .dialog-body {
+    padding: 12px 16px 10px;
+  }
+  .editor-dialog .dialog-top h2 {
+    font-size: 19px;
+    line-height: 1.4;
+  }
+  .editor-dialog .dialog-sub {
+    margin-top: 0;
+    line-height: 1.5;
+  }
+  .editor-dialog .owned-switch {
+    min-height: 32px;
+    margin: 2px 0 4px;
+  }
+  .editor-dialog .edit-section-heading {
+    min-height: 30px;
+    gap: 6px;
+  }
+  .editor-dialog .edit-section-heading .text-button {
+    min-height: 32px;
+    padding: 4px 0;
+    font-size: 12px;
+  }
+  .editor-dialog .editor-grid {
+    max-width: none;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .editor-dialog .field {
+    min-width: 0;
+  }
+  .editor-dialog .field label {
+    font-size: 12px;
+    line-height: 1.4;
+    margin-bottom: 4px;
+  }
+  .editor-dialog .field input,
+  .editor-dialog .field select {
+    min-width: 0;
+    min-height: 40px;
+    height: 40px;
+    padding: 6px;
+    font-size: 16px;
+  }
+  .editor-dialog .edit-section {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+  .editor-dialog .edit-section .fields {
+    margin-top: 4px;
+    gap: 8px;
+  }
+  .editor-dialog .edit-section .fields.modules {
+    gap: 6px;
+  }
+  .editor-dialog .edit-section .fields.modules select {
+    padding: 6px 3px;
+    font-size: 16px;
+  }
+  .editor-dialog .dialog-message:empty {
+    display: none;
+  }
+  .editor-dialog .editor-save {
+    padding: 8px 16px;
+    gap: 8px;
+  }
+  .editor-dialog .editor-save button {
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+}

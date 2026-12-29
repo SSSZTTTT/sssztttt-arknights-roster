@@ -130,6 +130,7 @@ function editorDispatch_(envelope,config) {
   try{return Object.assign(webSaveTraining_(input),{sessionExpiresAt:session.expiresAt});}catch(error){
     // 保存処理の既知の入力・競合エラーだけを画面へ返す。
     var message=String(error.message||'');
+    if(message.startsWith('保存結果を確認'))editorError_('SAVE_UNCERTAIN',message);
     if(/別の画面|行が変更|数式|別の保存|オペレーターが見つかりません|同名の行|保存中に行/.test(message))editorError_('SAVE_REJECTED',message);
     editorError_('SAVE_REJECTED','保存できませんでした。入力値を確認し、一覧を更新してからお試しください。');
   }

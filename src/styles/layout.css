@@ -1,0 +1,184 @@
+.shell {
+  max-width: 1560px;
+  margin: auto;
+  min-height: 100dvh;
+}
+.main {
+  min-width: 0;
+  width: 100%;
+}
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+.page-heading h1 {
+  font-size: 29px;
+  letter-spacing: -0.05em;
+  margin: 0;
+  font-weight: 600;
+}
+.preview-banner {
+  border: 1px solid #3b3b3b;
+  background: #191919;
+  padding: 11px 14px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  font-size: 11px;
+  line-height: 1.8;
+  color: #d0d0d0;
+}
+.preview-banner a {
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .page-heading {
+    margin-bottom: 20px;
+  }
+  .page-heading h1 {
+    font-size: 25px;
+  }
+  .preview-banner {
+    font-size: 10px;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+}
+@media (max-width: 360px) {
+  .preview-banner a {
+    white-space: normal;
+  }
+}
+@media (max-width: 760px) {
+  .preview-banner {
+    flex-wrap: wrap;
+  }
+  .preview-banner a {
+    margin-left: auto;
+  }
+}
+.main {
+  position: relative;
+}
+@media (max-width: 760px) {
+  .main {
+    position: static;
+  }
+}
+body:has(#roster) {
+  overflow: hidden;
+}
+.shell:has(#roster) {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.shell:has(#roster) .main {
+  display: flex;
+  flex-direction: column;
+}
+.main:has(#roster) #screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+.main:has(#roster) .preview-banner {
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  html {
+    scrollbar-width: none;
+    scroll-padding-top: calc(var(--mobile-header-height, 48px) + 150px);
+  }
+  html::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  body:has(#roster) {
+    overflow: visible;
+  }
+  .shell:has(#roster) {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+  .shell:has(#roster) .main {
+    display: block;
+  }
+  .main:has(#roster) #screen {
+    display: block;
+  }
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+html {
+  background: var(--bg);
+  color-scheme: dark;
+}
+html.modal-scroll-locked {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html.modal-scroll-locked body {
+  position: fixed;
+  top: var(--modal-scroll-top);
+  left: 0;
+  width: var(--modal-page-width);
+  overflow: hidden !important;
+}
+.shell {
+  display: flex;
+  flex-direction: column;
+}
+.shell:has(#roster) {
+  display: flex;
+  flex-direction: column;
+}
+.shell .main {
+  max-width: none;
+  padding: 12px 42px 24px;
+}
+.shell:has(#roster) .main {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  padding-top: 4px;
+  padding-bottom: 12px;
+}
+.page-heading {
+  padding-right: 0;
+}
+@media (max-width: 760px) {
+  .shell .main {
+    padding: 0 14px max(20px, env(safe-area-inset-bottom));
+  }
+  .shell:has(#roster) .main {
+    padding: 0 14px max(20px, env(safe-area-inset-bottom));
+    flex: none;
+  }
+}
+@media (min-width: 761px) {
+  .shell {
+    --menu-width: 260px;
+  }
+  .shell .main {
+    transition:
+      margin-right 240ms ease,
+      width 240ms ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell .main {
+    transition: none;
+  }
+}

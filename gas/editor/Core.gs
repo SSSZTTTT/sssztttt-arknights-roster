@@ -49,11 +49,12 @@ function webReadYears_(years,spreadsheetId,mode) {
     return rows;
   })};
 }
+function webYearSheets_(ss){return ss.getSheets().map(sheet=>({sheet:sheet,name:sheet.getName()})).filter(y=>/^\d{4}年$/.test(y.name));}
 function webRoster_(privateData,options) {
   options=options||{};
   var started=Date.now(),metrics=options.metrics||{},settings=PropertiesService.getScriptProperties().getProperties();
   var ss=webSpreadsheet_(settings),operators=[],seen=new Set();
-  var years=ss.getSheets().map(sheet=>({sheet:sheet,name:sheet.getName()})).filter(y=>/^\d{4}年$/.test(y.name));
+  var years=webYearSheets_(ss);
   metrics.setupMs=Date.now()-started;
   var step=Date.now(),read=webReadYears_(years,settings.SPREADSHEET_ID.trim(),options.mode||settings.ROSTER_READ_MODE);
   metrics.mode=read.mode;metrics.readMs=Date.now()-step;step=Date.now();
@@ -98,7 +99,7 @@ function webHistory_(ss) {
 }
 function webFindOperator_(ss,name,settings) {
   settings=settings||PropertiesService.getScriptProperties().getProperties();
-  var found=null,years=ss.getSheets().map(sheet=>({sheet:sheet,name:sheet.getName()})).filter(y=>/^\d{4}年$/.test(y.name));
+  var found=null,years=webYearSheets_(ss);
   var read=webReadYears_(years,String(settings.SPREADSHEET_ID||'').trim(),settings.ROSTER_READ_MODE);
   read.values.forEach((values,index)=>{
     if(values.length<2)return;

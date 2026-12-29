@@ -365,3 +365,34 @@ test('unchanged training checks the current row and skips formula reads, writes 
   assert.throws(()=>f.ctx.webSaveTraining_(request),/保存前に行が変更/);
   assert.equal(currentReads,2);
 });
+
+test('batch writes only changed ranges once and verifies actual saved values without retry',()=>{
+  for(const scenario of ['ok','timeout','mismatch']){
+    const f=fixture('Training'),op=f.ctx.webOperator_(f.row,headers,true);
+    const getRange=f.sheet.getRange;
+    f.sheet.getRange=(row,col,h,w)=>({
+      ...getRange(row,col,h,w),
+      getA1Notation:()=>String.fromCharCode(64+col)+row
+    });
+    batchService(f,()=>({valueRanges:[{values:[headers,f.row.slice()]}]}));
+    let writes=0;
+    const api=f.ctx.Sheets.Spreadsheets.Values;
+    api.batchUpdate=(body,id)=>{
+      writes++;
+      assert.equal(id,'TEST_ONLY_SHEET');
+      assert.equal(body.valueInputOption,'RAW');
+      assert.deepEqual(JSON.parse(JSON.stringify(body.data)),[
+        {range:"'2020年'!G2",values:[[19]]},{range:"'2020年'!I2",values:[['M2']]}
+      ]);
+      if(scenario==='timeout')throw Error('timeout');
+      if(scenario==='ok'){f.row[6]=19;f.row[8]='M2';}
+    };
+    api.get=(id,range)=>{assert.equal(range,"'2020年'!2:2");return {values:[f.row.slice()]};};
+    const save=()=>f.ctx.webSaveTraining_({name:op.name,version:op.version,values:{...op.training,potential:19,s2:'M2'}});
+    if(scenario==='ok')assert.equal(save().potential,19);
+    else assert.throws(save,/保存結果を確認/);
+    assert.equal(writes,1);
+    assert.equal(f.writes.length,0);
+    assert.equal(f.ctx.released,true);
+  }
+});

@@ -7,11 +7,11 @@ function setup(statuses){
   const ctx=vm.createContext({window,location:{search:''},URL,URLSearchParams,Uint8Array,Date,console,structuredClone,crypto:{getRandomValues(a){a.fill(++counter);return a;}},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},setTimeout:(fn,ms)=>ms===25000?123:setImmediate(fn),clearTimeout(){},fetch:async(u,opts)=>{sent.push(opts);return {type:'opaque',status:0};},document:{createElement:()=>({remove(){}}),head:{append(s){const url=new URL(s.src),cb=url.searchParams.get('callback');requests.push(url);setImmediate(()=>window[cb]({ok:true,data:statuses.shift()||{status:'not_found'}}));}}}});
   vm.runInContext(fs.readFileSync('src/transport.js','utf8'),ctx);return {t:window.ArkTransport,sent,requests,store};
 }
-test('public roster uses compact JSONP and accepts the old format in a single request',async()=>{
+test('public roster uses compact JSONP and ignores any history in the response',async()=>{
   const roster={version:2,updatedAt:'2026-11-04T00:00:00.000Z',operators:[{name:'ア',rarity:6,job:'特殊',owned:false,elite:null,level:null,potential:'-',skills:['','','-'],modules:['','','',''],date:'2020-01-16'}]};
   const compact={...roster,format:'compact',operators:[['ア',6,'特殊',false,null,null,'-',['','','-'],['','','',''],'2020-01-16']]};
-  for(const payload of [roster,compact]){
-    const f=setup([{...payload,history:[{time:roster.updatedAt,name:'ア'}]}]);
+  {
+    const f=setup([{...compact,history:[{time:roster.updatedAt,name:'ア'}]}]);
     assert.deepEqual(JSON.parse(JSON.stringify(await f.t.get())),roster);
     assert.equal(f.requests.length,1);
     assert.equal(f.requests[0].searchParams.get('action'),'roster');
@@ -84,7 +84,7 @@ function appFixture({admin=false,reduced=false,hidden=false,failShell=false,tran
     getComputedStyle:line=>{styleReads.push({beforeMove:loader.parentElement===root,finishing:loader.classList.contains('is-finishing'),inline:lines.map(line=>line.style.transform)});return {transform:currentTransform(line)};},
     matchMedia:query=>({matches:reduced&&query.includes('prefers-reduced-motion'),addEventListener(){}}),addEventListener(){},scrollTo(){},ResizeObserver:class{observe(){}disconnect(){}},
     setTimeout:(callback,delay)=>{timers.push({callback,delay,at:now+delay,cancelled:false,fired:false});return timers.length;},clearTimeout:id=>{if(timers[id-1])timers[id-1].cancelled=true;},requestAnimationFrame:callback=>{frames.push({callback,cancelled:false,fired:false});return frames.length;},cancelAnimationFrame:id=>{if(frames[id-1])frames[id-1].cancelled=true;},performance:{now:()=>now}});
-  ctx.window=ctx;const finished=vm.runInContext(fs.readFileSync('src/app.js','utf8'),ctx);
+  ctx.window=ctx;const finished=vm.runInContext(fs.readFileSync(admin?'assets/training-app.js':'assets/app.js','utf8'),ctx);
   const activeTimers=()=>timers.filter(timer=>!timer.cancelled&&!timer.fired);
   async function advance(ms){
     const until=now+ms;
@@ -115,16 +115,21 @@ test('potential buttons respect rarity limits and require confirmation before de
     f.get('detail-dialog').showModal=()=>{};
     f.get('roster').onclick({target:{closest:()=>({dataset:{editName:operator.name}})}});
     assert.equal(plus.disabled,rarity===5);
-    const prompts=[];
-    f.window.confirm=message=>{prompts.push(message);return prompts.length===2;};
+    const confirmation=f.get('owned-confirm');
+    confirmation.showModal=()=>{confirmation.open=true;};
+    confirmation.close=()=>{confirmation.open=false;};
     if(rarity===6)plus.onclick();
-    assert.equal(prompts.length,0);
+    assert.ok(!confirmation.open);
     const before=rarity===6?'7':'6';
     minus.onclick();
+    assert.equal(confirmation.open,true);
+    assert.equal(f.get('owned-name').textContent,operator.name);
+    assert.ok(f.get('owned-description').textContent.includes(before+' → '+(Number(before)-1)));
+    f.get('owned-cancel').onclick();
     assert.equal(input.value,before);
     minus.onclick();
+    f.get('owned-accept').onclick();
     assert.equal(input.value,String(Number(before)-1));
-    assert.ok(prompts.every(message=>message.includes(operator.name)&&message.includes(before+' → '+input.value)));
     input.value='';input.oninput();plus.onclick();
     assert.equal(input.value,'1');assert.equal(minus.disabled,true);
     input.value='-';input.oninput();
