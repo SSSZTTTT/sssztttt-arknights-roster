@@ -50,7 +50,10 @@ svg { width:20px;height:20px;vertical-align:middle;fill:none;stroke:currentColor
 .list-meta strong { color:var(--text);font-size:14px;margin-right:4px;font-weight:600 }
 #result-count { white-space:nowrap }
 .sort-controls { display:flex;align-items:center;gap:6px;margin-left:auto;min-width:0 }
-.sort-select { border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:12px;color:var(--text);padding:4px 6px;min-height:36px;max-width:150px;min-width:0 }
+.sort-options { display:flex;align-items:stretch;border:1px solid var(--line);border-radius:7px;background:var(--panel);font-size:12px }
+.sort-options button { background:transparent;color:var(--muted);font-size:inherit;font-weight:500;padding:0 12px;min-height:34px;white-space:nowrap;border-radius:6px;touch-action:manipulation }
+.sort-options button[aria-pressed=true] { background:#18314c;color:var(--blue);box-shadow:inset 0 0 0 1px #396492 }
+.sort-options button:focus-visible { outline-offset:-2px }
 .sort-direction { display:inline-flex;align-items:center;gap:7px;flex:none;min-height:36px;padding:4px 7px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text);font-size:12px;font-weight:500;white-space:nowrap }
 .roster { display:grid;gap:10px;border:0;border-radius:0;overflow:visible;background:transparent }
 .roster>.empty { grid-column:1/-1 }
@@ -187,7 +190,9 @@ svg { width:20px;height:20px;vertical-align:middle;fill:none;stroke:currentColor
   .search input { font-size:16px;min-height:46px }
   .class-tabs { margin-left:-20px;margin-right:-20px;padding-left:12px;padding-right:12px }
   .class-tab { font-size:12px }
-  .list-meta { margin:13px 0 10px }
+  .list-meta { margin:13px 0 10px;column-gap:6px }
+  .sort-options button { padding:0 clamp(6px,2vw,10px) }
+  .sort-direction { padding-inline:6px }
   .op-identity { gap:10px }
   .op-meta { font-size:11px;gap:6px;margin-top:0 }
   .skill-pill { font-size:15px;padding:4px 6px }
@@ -217,6 +222,8 @@ svg { width:20px;height:20px;vertical-align:middle;fill:none;stroke:currentColor
 }
 @media(max-width:360px) {
   .main { padding-left:14px;padding-right:14px }
+  .count-unit { display:none }
+  .sort-direction { padding-inline:4px }
   .class-tabs { margin-left:-14px;margin-right:-14px }
   .oprow { padding-right:11px;padding-left:18px }
   .preview-banner a { white-space:normal }
@@ -381,9 +388,8 @@ svg { width:20px;height:20px;vertical-align:middle;fill:none;stroke:currentColor
   .nav-item svg { flex-shrink:0 }
   .class-tab { font-size:15px;padding-left:12px;padding-right:12px }
   .class-tabs { gap:2px }
-  .list-meta, .sort-select, .sort-direction, .list-footer { font-size:13px }
+  .list-meta, .sort-options, .sort-direction, .list-footer { font-size:13px }
   .list-meta strong { font-size:17px }
-  .sort-select { max-width:170px }
   .op-meta { font-size:12px }
   .module-pills { font-size:18px }
   .row-action { font-size:13px }
