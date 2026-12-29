@@ -399,16 +399,17 @@ test('initial list construction failure removes the black cover and shows a retr
 });
 test('public and editor direction controls sort, retain tie rules and reset with filters',async()=>{
   const operators=[
-    {...displayRoster.operators[0],name:'低レベル',level:20},
-    {...displayRoster.operators[0],name:'高レベル',level:90},
-    {...displayRoster.operators[0],name:'星5',rarity:5,level:80}
+    {...displayRoster.operators[0],name:'低レベル',level:20,date:'2026-01-01'},
+    {...displayRoster.operators[0],name:'高レベル',level:90,date:'2024-01-01'},
+    {...displayRoster.operators[0],name:'星5',rarity:5,level:80,date:'2025-01-01'}
   ];
   for(const admin of [false,true]){
     const f=appFixture({admin,reduced:true});f.resolve({...displayRoster,operators});await f.finished;
     const names=()=>[...f.get('roster').innerHTML.matchAll(/class="op-name">([^<]+)</g)].map(match=>match[1]);
-    assert.deepEqual(names(),['高レベル','星5','低レベル']);
+    const initialOrder=admin?['低レベル','星5','高レベル']:['高レベル','星5','低レベル'];
+    assert.deepEqual(names(),initialOrder);
     f.get('direction').onclick();
-    assert.deepEqual(names(),['低レベル','星5','高レベル']);
+    assert.deepEqual(names(),initialOrder.slice().reverse());
     assert.equal(f.get('direction').attributes['aria-checked'],'true');
     assert.equal(f.get('direction-label').textContent,'↑ 昇順');
     f.get('sort').onchange({target:{value:'rarity'}});
@@ -421,7 +422,7 @@ test('public and editor direction controls sort, retain tie rules and reset with
     assert.deepEqual(names(),['高レベル','低レベル']);
     f.get('direction').onclick();
     f.get('roster').onclick({target:{closest:()=>({id:'reset-filters'})}});
-    assert.deepEqual(names(),['高レベル','星5','低レベル']);
+    assert.deepEqual(names(),initialOrder);
     assert.match(f.get('screen').innerHTML,/id="direction" role="switch" aria-label="昇順で表示" aria-checked="false"/);
     assert.match(f.get('screen').innerHTML,/id="direction-label">↓ 降順</);
   }
